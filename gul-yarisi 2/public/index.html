@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Gül Yarışı</title>
+<link rel="preload" href="/fonts/nunito-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/nunito-latin-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/overlay.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+</head>
+<body>
+<!-- Livestream view: designed for a full-screen 9:16 vertical display (1080 × 1920). -->
+<canvas id="scene"></canvas>
+<div id="labels"></div>
+
+<div id="hud">
+  <header id="top">
+    <div id="join-banner"><span class="rose">🌹</span><span class="txt" id="banner-text">YARIŞA KATILMAK İÇİN GÜL GÖNDER!</span><span class="rose">🌹</span></div>
+
+    <div id="stats">
+      <div class="stat" id="st-phase"><small>DURUM</small><b id="phase-text">OYUNCULAR BEKLENİYOR</b><i id="countdown"></i></div>
+      <div class="stat" id="st-count"><small>OYUNCU SAYISI</small><b><span id="count">0</span><span class="of">/<span id="max">20</span></span></b></div>
+      <div class="stat" id="st-third"><small id="third-label">SIRADAKİ YARIŞ</small><b id="third-value">0</b><i id="third-sub"></i></div>
+    </div>
+
+    <div id="ticker"><span id="ticker-label">SON KATILANLAR</span><div id="ticker-list"></div></div>
+  </header>
+
+  <div id="idle" hidden><div class="idle-rose">🌹</div><b>İLK YARIŞÇI SEN OL!</b><span>Gül gönder, karakterin hemen burada belirsin!</span></div>
+  <div id="bigtext"><b id="bigtext-main"></b><span id="bigtext-sub"></span></div>
+  <div id="results" hidden></div>
+
+  <footer id="bottom-stack">
+    <div id="toasts"></div>
+    <div id="bottom-pills">
+      <div id="winner" class="pill" hidden>👑 SON KAZANAN <b id="winner-name"></b></div>
+      <div id="event-pill" class="pill" hidden></div>
+    </div>
+    <div id="gift-legend"></div>
+  </footer>
+
+  <div id="conn" hidden>Oyun sunucusuna yeniden bağlanılıyor…</div>
+</div>
+<div id="dbg" hidden></div>
+
+<script type="module" src="/js/overlay.js"></script>
+</body>
+</html>

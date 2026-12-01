@@ -1,0 +1,21 @@
+{
+  "name": "rose-race",
+  "version": "1.0.0",
+  "description": "TikTok LIVE 3D race game – send a Rose to join",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "^5.1.0",
+    "three": "0.170.0"
+  },
+  "optionalDependencies": {
+    "tiktok-live-connector": "2.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

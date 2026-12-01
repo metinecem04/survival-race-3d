@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gül Yarışı · Yönetim Paneli</title>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>🌹 Gül Yarışı · Yönetim Paneli</h1>
+  <div id="phase-pill" class="pill">…</div>
+  <a href="/preview" target="_blank" class="btn ghost">📱 9:16 Önizleme ↗</a>
+  <a href="/" target="_blank" class="btn ghost">Yayın ekranı ↗</a>
+</header>
+
+<main>
+  <!-- ======================= HEDİYE SİMÜLASYONU ======================= -->
+  <section class="card" id="sim">
+    <h2>Hediye Simülasyonu</h2>
+    <p class="hint">Simüle edilen hediyeler, TikTok hediyeleriyle aynı oyun kurallarından geçer.</p>
+    <div class="row">
+      <input id="sim-user" placeholder="kullanıcı adı (boş = rastgele)" autocomplete="off">
+      <select id="sim-gift" title="Simüle edilecek hediye"></select>
+      <input id="sim-count" type="number" min="1" value="1" title="Adet">
+      <button class="btn rose" id="sim-send">Hediye gönder</button>
+    </div>
+    <h3>Test senaryoları</h3>
+    <div class="grid-btns">
+      <button class="btn" data-sc="new">🆕 Yeni izleyici gül gönderir</button>
+      <button class="btn" data-sc="multi">👥 5 farklı izleyici (sırayla)</button>
+      <button class="btn" data-sc="same">🔁 Aynı izleyici 3 gül gönderir</button>
+      <button class="btn" data-sc="burst">⚡ 10 izleyici aynı anda</button>
+      <button class="btn" data-sc="during">🏃 Yarış sırasında katılım</button>
+      <button class="btn" data-sc="overflow">📋 Lobiyi doldur → sıradaki yarış</button>
+      <button class="btn" data-sc="streak">🔥 Gül serisi ×10 (tek izleyici)</button>
+      <button class="btn" data-sc="longname">🔤 Çok uzun kullanıcı adı</button>
+      <button class="btn" data-sc="turkish">🇹🇷 Türkçe karakterli ad (ç ğ ı İ ö ş ü)</button>
+      <button class="btn" data-sc="powers">⚡ Yarışta tüm güç hediyeleri</button>
+      <button class="btn" data-sc="shield">❤️ Kalkan, özel gücü engeller</button>
+      <button class="btn" data-sc="banked">⏳ Lobide gönderilen güç (BAŞLA'da)</button>
+      <button class="btn" data-sc="reward">🧸 Mishka Ayı → efsanevi taç</button>
+    </div>
+    <div id="sim-out" class="out"></div>
+    <h3>Sohbet komutu</h3>
+    <div class="row">
+      <input id="chat-user" placeholder="kullanıcı adı">
+      <input id="chat-text" placeholder="!giy korsan  ·  !rastgele  ·  !kombin" value="!rastgele">
+      <button class="btn" id="chat-send">Sohbete gönder</button>
+    </div>
+  </section>
+
+  <!-- ======================= YARIŞ KONTROLÜ ======================= -->
+  <section class="card" id="race">
+    <h2>Yarış Kontrolü</h2>
+    <div class="row">
+      <button class="btn rose" id="start">▶ Yarışı Başlat</button>
+      <button class="btn" id="stop">⏹ Yarışı Durdur</button>
+      <button class="btn" id="restart">🔄 Yarışı Yeniden Başlat</button>
+      <button class="btn ghost" id="reset">🧹 Lobiyi ve sırayı temizle</button>
+    </div>
+    <div class="cols">
+      <div><h3>Lobi (sıradaki yarış) <span id="lobby-n" class="muted"></span></h3><ul id="lobby" class="plist"></ul></div>
+      <div><h3>Bekleme sırası <span id="queue-n" class="muted"></span></h3><ul id="queue" class="plist"></ul></div>
+      <div><h3>Yarıştakiler <span id="racing-n" class="muted"></span></h3><ul id="racing" class="plist"></ul></div>
+    </div>
+  </section>
+
+  <!-- ======================= HEDİYE AYARLARI ======================= -->
+  <section class="card wide" id="gifts">
+    <h2>Hediye Ayarları</h2>
+    <p class="hint">Hangi hediyenin ne yapacağını buradan düzenleyin. Hediye kimlikleri ve simgeleri yalnızca bağlı TikTok CANLI odanızın hediye kataloğundan alınır; elle yazılmaz veya tahmin edilmez. Elmas değerleri yalnızca bilgi içindir. Canlı TikTok hediyeleri yalnızca kimliği <b>doğrulanmış</b> bir eşleştirmeyle eşleşirse işlem yapar. <b>Ekranda görünen ad</b> yayında izleyicilere gösterilen Türkçe addır; <b>Katalog adı</b> TikTok'taki resmi addır ve doğrulama için kullanılır.</p>
+    <div class="row">
+      <button class="btn" id="g-refresh">⟳ Hediye kataloğunu CANLI yayından al ve doğrula</button>
+      <span id="g-catalog" class="muted"></span>
+    </div>
+    <div class="tablewrap"><table id="g-table">
+      <thead><tr><th>Simge</th><th>Katalog adı</th><th>Ekranda görünen ad</th><th>Eylem</th><th>Ayarlar</th><th>Kozmetik ödül</th><th>TikTok hediye kimliği</th><th>Canlıda görüldü</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" id="g-add">+ Eşleştirme ekle</button>
+      <button class="btn rose" id="g-save">Hediye ayarlarını kaydet</button>
+      <span id="g-msg" class="muted"></span>
+    </div>
+    <div id="g-unmatched"></div>
+  </section>
+
+  <!-- ======================= OYUNCULARI YÖNET ======================= -->
+  <section class="card wide" id="collection">
+    <h2>Oyuncuları Yönet</h2>
+    <div class="coll">
+      <div class="coll-list">
+        <input id="p-search" placeholder="Kullanıcı adı ara…">
+        <div id="p-total" class="muted"></div>
+        <ul id="p-list" class="plist click"></ul>
+      </div>
+      <div id="p-detail" class="coll-detail">
+        <p class="muted">Karakterini, istatistiklerini, açılan eşyalarını ve kıyafetini görmek için bir oyuncu seçin.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= OYUN AYARLARI ======================= -->
+  <section class="card" id="settings">
+    <h2>Oyun Ayarları</h2>
+    <form id="cfg" class="form" onsubmit="return false"></form>
+  </section>
+
+  <!-- ======================= TIKTOK ======================= -->
+  <section class="card" id="tiktok">
+    <h2>TikTok CANLI Bağlantısı</h2>
+    <p class="warn">⚠️ Doğrulanmadı. Bu bağlantı resmî olmayan <code>tiktok-live-connector</code> kütüphanesini kullanır ve gerçek bir CANLI yayında <b>henüz test edilmedi</b>. Yayınınızdan gelen gerçek bir hediyeyi aşağıdaki günlükte görene kadar çalıştığını varsaymayın.</p>
+    <div class="row">
+      <input id="tt-user" placeholder="TikTok @kullanıcı adınız (CANLI olmalı)">
+      <input id="tt-key" placeholder="Euler imza API anahtarı (isteğe bağlı)" type="password">
+      <button class="btn" id="tt-connect">Bağlan</button>
+      <button class="btn ghost" id="tt-disconnect">Bağlantıyı kes</button>
+    </div>
+    <div id="tt-status" class="out"></div>
+  </section>
+
+  <!-- ======================= GÜNLÜK ======================= -->
+  <section class="card" id="logcard">
+    <h2>Olay Günlüğü</h2>
+    <ol id="log"></ol>
+  </section>
+</main>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

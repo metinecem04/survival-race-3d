@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9:16 Önizleme · Gül Yarışı</title>
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+  :root { color-scheme: dark; font-family: "Nunito", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0d0b14; color: #eee; overflow: hidden; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: #17141f; border-bottom: 1px solid #2c2838; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 900; }
+  button, select { font: inherit; font-weight: 800; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3550; background: #221e2e; color: #eee; cursor: pointer; }
+  button.on { background: #ff2d55; border-color: #ff2d55; }
+  button.act { background: #2b2540; }
+  .sep { width: 1px; height: 22px; background: #3a3550; margin: 0 4px; }
+  #readout { margin-left: auto; font: 700 13px ui-monospace, Menlo, monospace; color: #9f9; white-space: nowrap; }
+  #stage { position: relative; display: grid; place-items: center; overflow: hidden; }
+  #device { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; box-shadow: 0 0 0 3px #3a3550, 0 20px 60px rgba(0,0,0,.6); border-radius: 24px; overflow: hidden; background: #000; }
+  #device iframe { display: block; border: 0; width: 100%; height: 100%; }
+  #dims { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font: 700 12px ui-monospace, monospace; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📱 9:16 Önizleme</h1>
+  <span id="sizes"></span>
+  <span class="sep"></span>
+  <button class="act" data-a="rose">🌹 Gül gönder</button>
+  <button class="act" data-a="five">👥 5 oyuncu</button>
+  <button class="act" data-a="fill">📋 20 oyuncu</button>
+  <button class="act" data-a="start">▶ Yarışı Başlat</button>
+  <button class="act" data-a="powers">⚡ Tüm güçler</button>
+  <a href="/admin" style="color:#ff7a93;font-weight:800;font-size:13px;margin-left:6px">Yönetim paneli ↗</a>
+  <span id="readout"></span>
+</header>
+<div id="stage">
+  <div id="device"><iframe id="frame" title="Yayın ekranı önizlemesi"></iframe></div>
+  <div id="dims"></div>
+</div>
+<script>
+// Each preset renders the real stream page in an iframe of exactly that CSS
+// size, then scales the iframe to fit this window. The game inside sees a
+// true W×H viewport, just like OBS / TikTok LIVE Studio or a phone would.
+const SIZES = [
+  { w: 1080, h: 1920, n: '1080×1920 (hedef 9:16)' },
+  { w: 720, h: 1280, n: '720×1280 (9:16)' },
+  { w: 390, h: 844, n: 'iPhone 14 (390×844)' },
+  { w: 430, h: 932, n: 'iPhone Pro Max (430×932)' },
+  { w: 360, h: 800, n: 'Android (360×800)' },
+  { w: 375, h: 667, n: 'iPhone SE (375×667)' },
+];
+let cur = SIZES[0];
+const $ = (s) => document.querySelector(s);
+$('#sizes').innerHTML = SIZES.map((s, i) => `<button data-i="${i}">${s.n}</button>`).join(' ');
+function apply() {
+  const dev = $('#device');
+  dev.style.width = cur.w + 'px';
+  dev.style.height = cur.h + 'px';
+  const st = $('#stage').getBoundingClientRect();
+  const scale = Math.min((st.width - 30) / cur.w, (st.height - 40) / cur.h);
+  dev.style.transform = `scale(${scale}) translate(-50%, -50%)`;
+  dev.style.borderRadius = (24 / scale) + 'px';
+  document.querySelectorAll('#sizes button').forEach((b) => b.classList.toggle('on', SIZES[b.dataset.i] === cur));
+  $('#dims').textContent = `${cur.w} × ${cur.h} CSS px · oran ${(cur.w / cur.h).toFixed(4)} (9:16 = 0.5625) · ölçek %${Math.round(scale * 100)}`;
+}
+function load() {
+  $('#frame').src = '/?preview=1&t=' + Date.now();
+  apply();
+}
+$('#sizes').onclick = (e) => { if (e.target.dataset.i) { cur = SIZES[e.target.dataset.i]; load(); } };
+addEventListener('resize', apply);
+setInterval(() => {
+  try {
+    const m = $('#frame').contentWindow.__rr?.metrics();
+    if (m) $('#readout').textContent = `iç görüntü ${m.viewport.join('×')} · tuval ${m.canvasBuffer.join('×')} · kamera ${m.cameraAspect.toFixed(4)}`;
+  } catch { /* not ready */ }
+}, 500);
+
+const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then((r) => r.json());
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = async () => {
+  const a = b.dataset.a;
+  if (a === 'rose') await post('/api/sim/gift', {});
+  if (a === 'five') await post('/api/sim/burst', { count: 5 });
+  if (a === 'fill') { const s = await (await fetch('/api/state')).json(); await post('/api/sim/burst', { count: Math.max(1, s.maxPlayers - s.lobby.length) }); }
+  if (a === 'start') await post('/api/admin/start');
+  if (a === 'powers') {
+    const s = await (await fetch('/api/state')).json();
+    if (s.phase !== 'racing') return alert('Önce yarışı başlatın.');
+    const names = s.race.participants.map((p) => p.username);
+    const keys = s.gifts.filter((g) => g.action !== 'JOIN_RACE').map((g) => g.key);
+    for (let i = 0; i < keys.length; i++) { await post('/api/sim/gift', { username: names[i % names.length], mappingKey: keys[i] }); await sleep(700); }
+  }
+}));
+load();
+</script>
+</body>
+</html>
